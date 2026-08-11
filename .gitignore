@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+
+# Virtual env
+.venv/
+venv/
+
+# Test / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Build artifacts
+build/
+dist/
+*.spec.bak
+
+# 项目数据（用户数据实际在 %APPDATA%/PPTDigitalHuman）
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/*.json
+data/*.bak
+
+# 临时诊断/调试输出
+_*.txt
+_*.log
+_diag_*.py
+_fs_diag.log
+
+# IDE / OS
+.idea/
+.vscode/
+.qoder/
+*.swp
+.DS_Store
+Thumbs.db
+
+# 打包产物
+*.exe
+*.msi
+
+# 用户数据（%APPDATA%\PPTDigitalHuman\app.db，默认在项目外；
+# 若 PPDH_DATA_DIR 重定向到项目内，以下模式生效）
+app.db
+app.db-wal
+app.db-shm
+PPTDigitalHuman/

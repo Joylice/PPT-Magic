@@ -1,0 +1,9 @@
+# Pinned versions for security and reproducibility
+# No Office / COM dependency — LibreOffice is the PPT preview engine
+python-pptx==1.0.2
+edge-tts==7.2.8
+Pillow==11.3.0
+openai==1.59.9
+customtkinter==5.2.2
+pygame==2.6.1
+PyMuPDF==1.28.0

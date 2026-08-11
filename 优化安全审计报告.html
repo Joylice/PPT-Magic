@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PPT数字人系统 - 优化安全审计报告</title>
+<style>
+  :root { color-scheme: light; }
+  body { font-family: "Microsoft YaHei UI", "Segoe UI", sans-serif; margin: 0; background: #f6f8fa; color: #24292f; line-height: 1.6; }
+  .container { max-width: 1000px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 26px; font-weight: 600; margin: 0 0 6px; }
+  .subtitle { color: #57606a; margin-bottom: 24px; font-size: 14px; }
+  .card { background: #fff; border: 1px solid #d0d7de; border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+  h2 { font-size: 18px; font-weight: 600; margin: 0 0 14px; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; margin-right: 6px; }
+  .b-green { background: #dafbe1; color: #116329; }
+  .b-red { background: #ffebe9; color: #cf222e; }
+  .b-orange { background: #fff1e5; color: #bc4c00; }
+  .b-blue { background: #ddf4ff; color: #0969da; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; background: #f6f8fa; padding: 10px 12px; border-bottom: 2px solid #d0d7de; }
+  td { padding: 10px 12px; border-bottom: 1px solid #d8dee4; vertical-align: top; }
+  tr:hover td { background: #f6f8fa; }
+  .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .metric { background: #fff; border: 1px solid #d0d7de; border-radius: 10px; padding: 16px; text-align: center; }
+  .metric .num { font-size: 30px; font-weight: 700; color: #0969da; }
+  .metric .label { font-size: 13px; color: #57606a; margin-top: 4px; }
+  code { background: #f6f8fa; padding: 2px 6px; border-radius: 4px; font-size: 13px; font-family: Consolas, monospace; }
+  .ok { color: #116329; font-weight: 600; }
+  .warn { color: #bc4c00; font-weight: 600; }
+  .danger { color: #cf222e; font-weight: 600; }
+  ul { margin: 6px 0; padding-left: 20px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>PPT 数字人汇报系统 — 优化安全审计报告</h1>
+  <div class="subtitle">审计范围：SQLite 配置存储 · Q版头像 · PPT 嵌入预览 ｜ 日期：2026-08-06 ｜ 版本：v2.0</div>
+
+  <div class="metric-grid">
+    <div class="metric"><div class="num">166</div><div class="label">测试用例</div></div>
+    <div class="metric"><div class="num">164</div><div class="label">通过</div></div>
+    <div class="metric"><div class="num">2</div><div class="label">跳过(无头环境)</div></div>
+    <div class="metric"><div class="num">6</div><div class="label">新增安全测试</div></div>
+  </div>
+
+  <div class="card">
+    <h2>一、审计范围与结论</h2>
+    <p>本次审计覆盖三项优化引入的全部新代码：<code>config.py</code>（SQLite 存储重写）、<code>core/ppt_preview.py</code>（新增）、<code>core/avatar.py</code>（重写）、<code>presentation_window.py</code>（改造）、<code>main.py</code>（缩略图集成）。</p>
+    <p><b>结论：</b><span class="ok">未发现 P0/P1 级新增漏洞</span>。所有 SQL 均参数化，API Key 加密落盘，临时文件自动清理，COM 操作线程安全。</p>
+  </div>
+
+  <div class="card">
+    <h2>二、风险清单（按严重级别）</h2>
+    <table>
+      <tr><th>级别</th><th>风险项</th><th>状态</th><th>说明</th></tr>
+      <tr><td><span class="badge b-red">P0</span></td><td>API Key 明文存储</td><td><span class="ok">已修复</span></td><td>SQLite 中仍以 <code>DPAPI:</code> 密文存储，明文永不落盘（<code>test_config_stored_encrypted</code> 验证）</td></tr>
+      <tr><td><span class="badge b-red">P0</span></td><td>base_url 劫持</td><td><span class="ok">已修复</span></td><td>仅允许 <code>https://</code> 与 <code>http://localhost/127.0.0.1</code>，保存/加载双重校验</td></tr>
+      <tr><td><span class="badge b-orange">P1</span></td><td>SQL 注入</td><td><span class="ok">已修复</span></td><td>全部参数化查询；恶意值 <code>x'); DROP TABLE</code> 测试验证仅存为数据（新增测试）</td></tr>
+      <tr><td><span class="badge b-orange">P1</span></td><td>PPTX 解压炸弹</td><td><span class="ok">已修复</span></td><td>复用 100MB 大小限制 + 500 页截断 + 扩展名校验（<code>_validate_pptx_file</code>）</td></tr>
+      <tr><td><span class="badge b-orange">P1</span></td><td>预览图片解压炸弹</td><td><span class="ok">已修复</span></td><td><code>get_slide_image</code> 增加 <code>verify()</code> + 32MP 像素上限（新增测试）</td></tr>
+      <tr><td><span class="badge b-orange">P1</span></td><td>临时 PNG 泄漏</td><td><span class="ok">已修复</span></td><td><code>mkdtemp(prefix="pptdh_preview_")</code> + <code>atexit</code> 注册清理 + <code>cleanup()</code> 幂等</td></tr>
+      <tr><td><span class="badge b-orange">P1</span></td><td>COM 线程安全</td><td><span class="ok">已修复</span></td><td><code>threading.Lock</code> + 线程级 <code>CoInitialize</code>，预览导出复用同模式</td></tr>
+      <tr><td><span class="badge b-orange">P1</span></td><td>异常信息泄露</td><td><span class="ok">已修复</span></td><td><code>_sanitize_error</code> 脱敏（路径→[PATH]，长度≤200），预览模块同样处理</td></tr>
+      <tr><td><span class="badge b-blue">P2</span></td><td>PPT 内容泄露（预览图）</td><td><span class="warn">已知风险</span></td><td>预览 PNG 含 PPT 全部内容，存于临时目录；仅当前用户可读，退出即删。如需更高保密可加 ACL</td></tr>
+      <tr><td><span class="badge b-blue">P2</span></td><td>SQLite 文件权限</td><td><span class="warn">已知风险</span></td><td>依赖系统默认 ACL（用户目录），未强制 0600；Windows 上 DPAPI 已提供主保护</td></tr>
+      <tr><td><span class="badge b-blue">P2</span></td><td>代码签名</td><td><span class="warn">待办</span></td><td>exe 未签名，SmartScreen 可能警告；生产发布前需购买证书</td></tr>
+      <tr><td><span class="badge b-blue">P2</span></td><td>无速率限制</td><td><span class="warn">待办</span></td><td>LLM/TTS 调用无节流；单机桌面应用风险低，已用输入长度上限缓解</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>三、本轮修复详情</h2>
+    <table>
+      <tr><th>文件</th><th>修复项</th></tr>
+      <tr><td><code>core/ppt_preview.py</code></td><td>新增 <code>Image.verify()</code> 预检 + 32MP 像素上限，防解压炸弹；错误经 <code>_sanitize_error</code> 脱敏</td></tr>
+      <tr><td><code>config.py</code></td><td>SQLite 全参数化；<code>_deserialize</code> 增加 float 类型处理（修复 speech_delay 类型错误）；损坏库重建为 <code>.corrupt</code> 备份</td></tr>
+      <tr><td><code>tests/test_security.py</code></td><td>新增 6 个测试：SQL 注入、WAL 模式、DB 创建、图片炸弹、atexit 清理、导出校验门禁</td></tr>
+      <tr><td><code>presentation_window.py</code></td><td>预览导出后台线程 + 主线程 UI 刷新（<code>window.after(0)</code>），避免 Tk 跨线程崩溃</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>四、安全设计要点验证</h2>
+    <ul>
+      <li><b>参数化查询</b>：<code>INSERT/UPDATE/SELECT</code> 全部使用 <code>?</code> 占位符，无字符串拼接</li>
+      <li><b>密钥加密</b>：API Key 经 <code>CryptProtectData</code>（DPAPI）加密后入库，测试断言密文不含明文</li>
+      <li><b>迁移安全</b>：旧 <code>config.json</code> 导入后改名 <code>.bak</code>，不残留明文副本</li>
+      <li><b>文件校验链</b>：PPTX 路径 → 扩展名 → 大小 → 空文件 → 页数截断 → COM 导出 → 图片炸弹检查</li>
+      <li><b>线程隔离</b>：COM 操作持锁；Tk UI 仅主线程更新（<code>after(0)</code>）</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>五、剩余风险与建议</h2>
+    <table>
+      <tr><th>优先级</th><th>建议</th></tr>
+      <tr><td>高</td><td>生产发布前获取代码签名证书，消除 SmartScreen 警告</td></tr>
+      <tr><td>中</td><td>对 <code>data/</code> 目录设置显式 ACL（仅当前用户读），进一步保护 PPT 预览图与配置库</td></tr>
+      <tr><td>低</td><td>如面向企业分发，可评估对预览 PNG 内容加背景水印（演讲者 ID）防截屏泄露</td></tr>
+      <tr><td>低</td><td>定期审计依赖版本（<code>pip-audit</code> 或 Dependabot），当前依赖已版本锁定</td></tr>
+    </table>
+  </div>
+</div>
+</body>
+</html>

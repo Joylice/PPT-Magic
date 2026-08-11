@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PPT 数字人汇报系统 - 安全审计报告</title>
+<style>
+:root {
+  --bg-primary: #0d1117;
+  --bg-secondary: #161b22;
+  --bg-tertiary: #21262d;
+  --border: #30363d;
+  --text-primary: #e6edf3;
+  --text-secondary: #8b949e;
+  --accent: #4A90D9;
+  --danger: #f85149;
+  --warning: #d29922;
+  --success: #3fb950;
+  --critical: #da3633;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Microsoft YaHei UI', 'Segoe UI', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+h1 { color: var(--accent); font-size: 28px; margin-bottom: 8px; }
+h2 { color: var(--accent); font-size: 22px; margin: 30px 0 15px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+h3 { color: var(--text-primary); font-size: 18px; margin: 20px 0 10px; }
+.subtitle { color: var(--text-secondary); font-size: 14px; margin-bottom: 30px; }
+
+.summary-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 30px; }
+.card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+}
+.card .number { font-size: 36px; font-weight: bold; }
+.card .label { color: var(--text-secondary); font-size: 13px; margin-top: 5px; }
+.card.p0 .number { color: var(--critical); }
+.card.p1 .number { color: var(--warning); }
+.card.p2 .number { color: var(--accent); }
+.card.fixed .number { color: var(--success); }
+
+table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+th, td { padding: 10px 12px; text-align: left; border: 1px solid var(--border); font-size: 13px; }
+th { background: var(--bg-tertiary); color: var(--accent); font-weight: 600; }
+tr:nth-child(even) { background: var(--bg-secondary); }
+
+.badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+.badge-p0 { background: rgba(218,54,51,0.2); color: var(--critical); border: 1px solid var(--critical); }
+.badge-p1 { background: rgba(210,153,34,0.2); color: var(--warning); border: 1px solid var(--warning); }
+.badge-p2 { background: rgba(74,144,217,0.2); color: var(--accent); border: 1px solid var(--accent); }
+.badge-fixed { background: rgba(63,185,80,0.2); color: var(--success); border: 1px solid var(--success); }
+.badge-info { background: var(--bg-tertiary); color: var(--text-secondary); }
+
+.code-block {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-family: 'Cascadia Code', 'Consolas', monospace;
+  font-size: 13px;
+  overflow-x: auto;
+  margin: 10px 0;
+}
+.code-block .comment { color: var(--text-secondary); }
+
+.vuln-detail {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--danger);
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin: 15px 0;
+}
+.vuln-detail.fixed { border-left-color: var(--success); }
+.vuln-detail h4 { color: var(--accent); margin-bottom: 8px; font-size: 16px; }
+.vuln-detail .meta { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+.vuln-detail .fix { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+
+.test-result {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  margin: 5px 0;
+}
+.test-result .pass { color: var(--success); }
+.test-result .fail { color: var(--danger); }
+
+.section { margin-bottom: 40px; }
+.footer { color: var(--text-secondary); font-size: 12px; text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<h1>PPT 数字人汇报系统 — 安全审计报告</h1>
+<p class="subtitle">审计日期: 2026-08-06 | 审计范围: 全部源码 + 打包配置 | 测试环境: Windows 11 / Python 3.13</p>
+
+<!-- Summary Cards -->
+<div class="summary-cards">
+  <div class="card p0">
+    <div class="number">2</div>
+    <div class="label">P0 严重 (发现)</div>
+  </div>
+  <div class="card p1">
+    <div class="number">6</div>
+    <div class="label">P1 高危 (发现)</div>
+  </div>
+  <div class="card p2">
+    <div class="number">7</div>
+    <div class="label">P2 中低 (发现)</div>
+  </div>
+  <div class="card fixed">
+    <div class="number">8</div>
+    <div class="label">已修复 (P0+P1)</div>
+  </div>
+</div>
+
+<!-- Test Results Summary -->
+<div class="card" style="margin-bottom: 30px;">
+  <h3 style="margin-top: 0;">测试验证结果</h3>
+  <div class="test-result">
+    <span>总测试用例</span>
+    <span class="pass">133 passed, 0 failed, 2 skipped</span>
+  </div>
+  <div class="test-result">
+    <span>原有功能测试</span>
+    <span class="pass">106 passed ✓</span>
+  </div>
+  <div class="test-result">
+    <span>新增安全测试</span>
+    <span class="pass">27 passed ✓</span>
+  </div>
+  <div class="test-result">
+    <span>2 skipped (tkinter 无头环境)</span>
+    <span class="badge badge-info">预期行为</span>
+  </div>
+</div>
+
+<!-- Section 1: Vulnerability List -->
+<h2>一、漏洞清单与修复状态</h2>
+
+<table>
+<tr>
+  <th>#</th>
+  <th>级别</th>
+  <th>模块</th>
+  <th>问题描述</th>
+  <th>状态</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><span class="badge badge-p0">P0</span></td>
+  <td>config.py</td>
+  <td>API Key 明文存储于 JSON 文件，任何同机进程可直接读取</td>
+  <td><span class="badge badge-fixed">已修复</span></td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><span class="badge badge-p0">P0</span></td>
+  <td>script_generator.py</td>
+  <td>base_url 可指向 http 恶意服务器，劫持 API Key</td>
+  <td><span class="badge badge-fixed">已修复</span></td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><span class="badge badge-p1">P1</span></td>
+  <td>ppt_parser.py</td>
+  <td>PPTX 文件无类型/大小校验，可构造 ZIP 解压炸弹</td>
+  <td><span class="badge badge-fixed">已修复</span></td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><span class="badge badge-p1">P1</span></td>
+  <td>main.py, tts_engine.py, presenter.py</td>
+  <td>异常信息直接暴露给用户，泄露路径/API Key 等敏感信息</td>
+  <td><span class="badge badge-fixed">已修复</span></td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><span class="badge badge-p1">P1</span></td>
+  <td>tts_engine.py</td>
+  <td>临时 MP3 文件仅 cleanup() 时清理，崩溃则残留</td>
+  <td><span class="badge badge-fixed">已修复</span></td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><span class="badge badge-p1">P1</span></td>
+  <td>presenter.py</td>
+  <td>COM CoInitialize 在后台线程，后续 COM 调用跨线程无保护</td>
+  <td><span class="badge badge-fixed">已修复</span></td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><span class="badge badge-p1">P1</span></td>
+  <td>installer.iss</td>
+  <td>安装包要求 admin 权限 + 卸载删除整个 app 目录(含用户配置)</td>
+  <td><span class="badge badge-fixed">已修复</span></td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><span class="badge badge-p1">P1</span></td>
+  <td>script_generator.py, tts_engine.py</td>
+  <td>无输入大小限制，LLM 请求/TTS 合成可被超长文本攻击</td>
+  <td><span class="badge badge-fixed">已修复</span></td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><span class="badge badge-p2">P2</span></td>
+  <td>requirements.txt</td>
+  <td>依赖使用 >= 通配符，存在供应链风险</td>
+  <td><span class="badge badge-fixed">已修复</span></td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><span class="badge badge-p2">P2</span></td>
+  <td>config.py</td>
+  <td>配置键无 schema 白名单，可注入任意键</td>
+  <td><span class="badge badge-fixed">已修复</span></td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><span class="badge badge-p2">P2</span></td>
+  <td>main.py</td>
+  <td>文件选择器含 "All Files" 过滤器，允许选非 PPTX</td>
+  <td><span class="badge badge-fixed">已修复</span></td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><span class="badge badge-p2">P2</span></td>
+  <td>ppt_parser.py</td>
+  <td>get_ppt_summary 返回完整文件路径，信息泄露</td>
+  <td><span class="badge badge-fixed">已修复</span></td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><span class="badge badge-p2">P2</span></td>
+  <td>presentation_window.py</td>
+  <td>多线程共享状态(is_playing等)无锁保护</td>
+  <td>已知风险</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><span class="badge badge-p2">P2</span></td>
+  <td>ppt_digital_human.spec</td>
+  <td>无代码签名(codesign_identity=None)</td>
+  <td>已知风险</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><span class="badge badge-p2">P2</span></td>
+  <td>build.bat</td>
+  <td>rmdir /s /q 强制删除目录无确认</td>
+  <td>已知风险</td>
+</tr>
+</table>
+
+<!-- Section 2: Detailed Fix Descriptions -->
+<h2>二、修复详情</h2>
+
+<!-- Fix 1 -->
+<div class="vuln-detail fixed">
+  <h4>P0-1: API Key 明文存储 → DPAPI 加密</h4>
+  <div class="meta">文件: config.py | 修复方式: Windows DPAPI (CryptProtectData/CryptUnprotectData)</div>
+  <p><strong>修复前</strong>: API Key 以明文 JSON 存储于 <code>data/config.json</code>，任何同机进程/用户均可直接读取。</p>
+  <p><strong>修复后</strong>: 使用 Windows DPAPI 对 API Key 进行加密存储（<code>DPAPI:</code> 前缀 + Base64），解密时调用 <code>CryptUnprotectData</code>。非 Windows 平台回退到明文（带注释）。兼容旧配置（无 <code>DPAPI:</code> 前缀则视为明文）。</p>
+  <div class="fix">
+    <strong>关键代码</strong>:
+    <div class="code-block">
+<span class="comment"># 加密: CryptProtectData → "DPAPI:" + base64</span>
+<span class="comment"># 解密: CryptUnprotectData → plaintext</span>
+<span class="comment"># 旧配置兼容: 无 DPAPI: 前缀则原样返回</span>
+    </div>
+    <span class="badge badge-fixed">测试验证: 6 个测试用例 ✓</span>
+  </div>
+</div>
+
+<!-- Fix 2 -->
+<div class="vuln-detail fixed">
+  <h4>P0-2: base_url 可劫持 → HTTPS 强制校验</h4>
+  <div class="meta">文件: config.py, script_generator.py | 修复方式: URL scheme 白名单</div>
+  <p><strong>修复前</strong>: 用户可在设置中配置任意 <code>base_url</code>，攻击者可设为 <code>http://evil.com</code> 窃取 API Key。</p>
+  <p><strong>修复后</strong>: <code>_validate_base_url()</code> 强制校验 URL scheme，仅允许 <code>https://</code>、<code>http://localhost</code>、<code>http://127.0.0.1</code>（本地开发）。保存和加载时均校验，非法 URL 回退到默认值。</p>
+  <div class="fix">
+    <span class="badge badge-fixed">测试验证: 7 个测试用例 ✓</span>
+  </div>
+</div>
+
+<!-- Fix 3 -->
+<div class="vuln-detail fixed">
+  <h4>P1-1: PPTX 无文件校验 → 扩展名+大小+空文件检查</h4>
+  <div class="meta">文件: ppt_parser.py | 修复方式: _validate_pptx_file() 预检函数</div>
+  <p><strong>修复前</strong>: <code>parse_pptx()</code> 直接接受任意路径，无扩展名检查、无大小限制。PPTX 是 ZIP 归档，可构造解压炸弹导致内存耗尽。</p>
+  <p><strong>修复后</strong>: 新增 <code>_validate_pptx_file()</code> 预检函数：
+  <ul>
+    <li>路径非字符串/空 → <code>ValueError</code></li>
+    <li>文件不存在 → <code>FileNotFoundError</code></li>
+    <li>扩展名非 <code>.pptx</code>/<code>.ppt</code> → <code>ValueError</code></li>
+    <li>文件大小 > 100MB → <code>ValueError</code></li>
+    <li>文件大小 = 0 → <code>ValueError</code></li>
+    <li>幻灯片数 > 500 → 截断 + 日志</li>
+  </ul>
+  </p>
+  <div class="fix">
+    <span class="badge badge-fixed">测试验证: 4 个测试用例 ✓</span>
+  </div>
+</div>
+
+<!-- Fix 4 -->
+<div class="vuln-detail fixed">
+  <h4>P1-2: 异常信息泄露 → _sanitize_error() 脱敏</h4>
+  <div class="meta">文件: main.py, script_generator.py, tts_engine.py, presenter.py | 修复方式: 统一脱敏函数</div>
+  <p><strong>修复前</strong>: <code>f"PPT解析失败:\n{e}"</code> 直接暴露原始异常，可能包含文件路径、API Key、内部堆栈。</p>
+  <p><strong>修复后</strong>: 所有面向用户的错误信息经过 <code>_sanitize_error()</code> 处理：
+  <ul>
+    <li>移除 <code>C:\Users\...</code> 等文件路径 → <code>[PATH]</code></li>
+    <li>移除 <code>sk-xxx</code> / <code>Bearer xxx</code> → <code>[REDACTED]</code></li>
+    <li>长度截断至 200 字符</li>
+  </ul>
+  </p>
+  <div class="fix">
+    <span class="badge badge-fixed">测试验证: 3 个测试用例 ✓</span>
+  </div>
+</div>
+
+<!-- Fix 5 -->
+<div class="vuln-detail fixed">
+  <h4>P1-3: 临时文件泄漏 → atexit 注册清理</h4>
+  <div class="meta">文件: tts_engine.py | 修复方式: atexit.register(self._cleanup_on_exit)</div>
+  <p><strong>修复前</strong>: <code>tempfile.mkdtemp(prefix="tts_")</code> 创建临时目录，仅在 <code>cleanup()</code> 方法调用时清理。程序崩溃则 MP3 文件永久残留于系统临时目录。</p>
+  <p><strong>修复后</strong>: 在 <code>TTSEngine.__init__()</code> 中注册 <code>atexit.register(self._cleanup_on_exit)</code>，确保即使程序异常退出也会清理临时文件。合成失败时也主动删除空文件。</p>
+  <div class="fix">
+    <span class="badge badge-fixed">测试验证: 1 个测试用例 ✓</span>
+  </div>
+</div>
+
+<!-- Fix 6 -->
+<div class="vuln-detail fixed">
+  <h4>P1-4: COM 线程安全 → threading.Lock + 线程级初始化</h4>
+  <div class="meta">文件: presenter.py | 修复方式: _lock + _ensure_com_initialized()</div>
+  <p><strong>修复前</strong>: <code>CoInitialize()</code> 在后台线程调用，但后续 <code>next_slide()</code> 等 COM 调用可能从主线程发起，导致 COM 未初始化错误。多个 COM 调用无锁保护，存在竞态。</p>
+  <p><strong>修复后</strong>:
+  <ul>
+    <li>添加 <code>self._lock = threading.Lock()</code>，所有 COM 操作加锁</li>
+    <li>添加 <code>_ensure_com_initialized()</code>，在每个 COM 调用前确保当前线程已初始化 COM</li>
+    <li><code>close()</code> 中先保存 <code>ppt_app_ref</code> 再置 None，避免引用丢失</li>
+  </ul>
+  </p>
+</div>
+
+<!-- Fix 7 -->
+<div class="vuln-detail fixed">
+  <h4>P1-5: 安装包过度权限 → 最低权限 + 卸载范围限制</h4>
+  <div class="meta">文件: installer.iss | 修复方式: PrivilegesRequired=lowest + 移除 filesandordirs</div>
+  <p><strong>修复前</strong>:
+  <ul>
+    <li><code>PrivilegesRequired=admin</code> — 安装需要管理员权限，不必要</li>
+    <li><code>[UninstallDelete] Type: filesandordirs; Name: "{app}"</code> — 卸载时删除整个 app 目录，包括用户配置文件</li>
+  </ul>
+  </p>
+  <p><strong>修复后</strong>:
+  <ul>
+    <li><code>PrivilegesRequired=lowest</code> — 最低权限安装</li>
+    <li><code>PrivilegesRequiredOverridesAllowed=dialog</code> — 允许用户提升权限</li>
+    <li>移除 <code>[UninstallDelete]</code> 段 — 卸载只移除安装的文件，保留用户数据</li>
+  </ul>
+  </p>
+</div>
+
+<!-- Fix 8 -->
+<div class="vuln-detail fixed">
+  <h4>P1-6: 无输入大小限制 → MAX_*_INPUT_CHARS 截断</h4>
+  <div class="meta">文件: config.py, script_generator.py, tts_engine.py | 修复方式: 输入长度截断</div>
+  <p><strong>修复前</strong>: LLM 请求和 TTS 合成无文本长度上限，超长文本可导致 API 费用暴涨或 TTS 服务拒绝。</p>
+  <p><strong>修复后</strong>:
+  <ul>
+    <li><code>MAX_LLM_INPUT_CHARS = 50000</code> — LLM 输入超过 5 万字符自动截断</li>
+    <li><code>MAX_TTS_INPUT_CHARS = 5000</code> — TTS 输入超过 5 千字符自动截断</li>
+    <li>LLM API 调用添加 <code>timeout=30</code> 超时保护</li>
+  </ul>
+  </p>
+  <div class="fix">
+    <span class="badge badge-fixed">测试验证: 4 个测试用例 ✓</span>
+  </div>
+</div>
+
+<!-- Section 3: Remaining Risks -->
+<h2>三、剩余风险（P2 / 已知）</h2>
+
+<table>
+<tr>
+  <th>#</th>
+  <th>风险</th>
+  <th>建议</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td>多线程共享状态无锁 (is_playing, _stop_flag)</td>
+  <td>MVP 阶段可接受，建议后续添加 threading.Lock</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>无代码签名 (codesign_identity=None)</td>
+  <td>生产发布前需购买代码签名证书，避免 SmartScreen 拦截</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>build.bat 中 rmdir /s /q 无确认</td>
+  <td>仅开发者使用，风险可接受</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td>console=False 隐藏错误输出</td>
+  <td>桌面应用标准配置，依赖 print() 到控制台已被脱敏处理</td>
+</tr>
+</table>
+
+<!-- Section 4: Test Coverage -->
+<h2>四、安全测试覆盖</h2>
+
+<table>
+<tr>
+  <th>测试类</th>
+  <th>用例数</th>
+  <th>覆盖场景</th>
+</tr>
+<tr>
+  <td>TestAPIKeyEncryption</td>
+  <td>6</td>
+  <td>加密/解密往返、密文不含明文、空值处理、旧配置兼容、文件存储验证</td>
+</tr>
+<tr>
+  <td>TestBaseUrlValidation</td>
+  <td>7</td>
+  <td>HTTPS/localhost/127.0.0.1 允许、http/ftp 拒绝、空值默认、保存校验</td>
+</tr>
+<tr>
+  <td>TestConfigKeyWhitelist</td>
+  <td>2</td>
+  <td>未知键拒绝、注入键过滤</td>
+</tr>
+<tr>
+  <td>TestPPTXFileValidation</td>
+  <td>4</td>
+  <td>不存在/错扩展名/空文件/非字符串路径</td>
+</tr>
+<tr>
+  <td>TestErrorSanitization</td>
+  <td>3</td>
+  <td>路径移除、API Key 脱敏、长度截断</td>
+</tr>
+<tr>
+  <td>TestInputSizeLimits</td>
+  <td>4</td>
+  <td>LLM/TTS 限制存在、超长输入截断</td>
+</tr>
+<tr>
+  <td>TestTempFileCleanup</td>
+  <td>1</td>
+  <td>atexit 注册 + 清理验证</td>
+</tr>
+<tr>
+  <td colspan="3" style="text-align: right;"><strong>安全测试总计: 27 用例, 100% 通过</strong></td>
+</tr>
+</table>
+
+<!-- Section 5: Modified Files -->
+<h2>五、修改文件清单</h2>
+
+<table>
+<tr>
+  <th>文件</th>
+  <th>修改类型</th>
+  <th>主要变更</th>
+</tr>
+<tr>
+  <td>config.py</td>
+  <td>重写</td>
+  <td>+DPAPI加密 +URL校验 +键白名单 +大小常量</td>
+</tr>
+<tr>
+  <td>core/ppt_parser.py</td>
+  <td>重写</td>
+  <td>+_validate_pptx_file() +扩展名/大小检查 +路径脱敏</td>
+</tr>
+<tr>
+  <td>core/script_generator.py</td>
+  <td>重写</td>
+  <td>+输入截断 +base_url校验 +_sanitize_error() +timeout=30</td>
+</tr>
+<tr>
+  <td>core/tts_engine.py</td>
+  <td>重写</td>
+  <td>+atexit清理 +文本截限 +错误脱敏 +空文件删除</td>
+</tr>
+<tr>
+  <td>core/presenter.py</td>
+  <td>重写</td>
+  <td>+threading.Lock +_ensure_com_initialized +路径normpath +错误脱敏</td>
+</tr>
+<tr>
+  <td>main.py</td>
+  <td>编辑</td>
+  <td>+_sanitize_error() +文件选择器限制 +错误脱敏</td>
+</tr>
+<tr>
+  <td>installer.iss</td>
+  <td>编辑</td>
+  <td>PrivilegesRequired=lowest +移除filesandordirs</td>
+</tr>
+<tr>
+  <td>requirements.txt</td>
+  <td>重写</td>
+  <td>版本锁定 (==)</td>
+</tr>
+<tr>
+  <td>tests/test_security.py</td>
+  <td>新建</td>
+  <td>27 个安全专项测试</td>
+</tr>
+<tr>
+  <td>tests/test_ppt_parser.py</td>
+  <td>编辑</td>
+  <td>更新 file_path 断言为 basename</td>
+</tr>
+</table>
+
+<div class="footer">
+  安全审计完成 | PPT 数字人汇报系统 v1.0 | 2026-08-06
+</div>
+
+</body>
+</html>
