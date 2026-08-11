@@ -51,3 +51,6 @@ app.db
 app.db-wal
 app.db-shm
 PPTDigitalHuman/
+
+# 报告/审计类 html 文档
+*.html
